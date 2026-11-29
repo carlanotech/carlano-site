@@ -60,7 +60,11 @@ rm -rf .git
 git init -q
 git branch -M main
 git add -A
-git -c user.email="carlanotech@pm.me" -c user.name="Carlano Technology Solutions" \
+# Identity for the public commit. The <id>+<login> no-reply form never routes
+# to a real mailbox, so the address cannot be harvested from the commit log,
+# and GitHub still attributes the commit to the carlanotech account.
+git -c user.email="295451677+carlanotech@users.noreply.github.com" \
+    -c user.name="Carlano Technology Solutions" \
     commit -q -m "Carlano Technology Solutions LLC — website"
 git remote add origin "$REPO_URL"
 
