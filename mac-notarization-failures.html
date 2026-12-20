@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>19 Mac notarization and DMG release failures, and how to fix them — Carlano</title>
+<meta name="description" content="What Mac signing, notarization and DMG errors really mean, and how to fix them: status Invalid, HTTP 403, exit 65, get-task-allow and more.">
+<meta name="author" content="Carlano Technology Solutions LLC">
+<meta property="og:title" content="19 Mac notarization and DMG release failures, and how to fix them">
+<meta property="og:description" content="What the errors really mean, and how to fix each one.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="assets/carlano-ring-nav.png">
+<style>
+  :root{
+    --ink:#0e1726;
+    --ink-soft:#3a4658;
+    --muted:#6b7689;
+    --line:#e3e7ee;
+    --bg:#ffffff;
+    --bg-alt:#f6f8fb;
+    --accent:#58a136;
+    --accent-deep:#3f7a23;
+    --accent-soft:#eef6e8;
+    --maxw:780px;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(14,23,38,.04), 0 8px 30px rgba(14,23,38,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-deep);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  header{border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;height:64px}
+  .brand{display:flex;align-items:center;gap:13px;font-weight:700;letter-spacing:-.01em;font-size:1.15rem;color:var(--ink)}
+  .brand:hover{text-decoration:none}
+  .mark{width:40px;height:40px;flex:0 0 auto;object-fit:contain;display:block}
+
+  .hero{padding:64px 0 36px}
+  .eyebrow{
+    display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent-deep);background:var(--accent-soft);padding:6px 12px;border-radius:999px;margin-bottom:22px;
+  }
+  h1{font-size:clamp(2rem,5vw,2.9rem);line-height:1.1;letter-spacing:-.025em;font-weight:760;margin-bottom:18px}
+  .lede{font-size:clamp(1.05rem,2.2vw,1.2rem);color:var(--ink-soft);margin-bottom:8px}
+
+  section{padding:14px 0}
+  h2{font-size:1.35rem;letter-spacing:-.01em;margin:34px 0 12px}
+  p{color:var(--ink-soft);margin-bottom:16px}
+  .mission{
+    border-left:3px solid var(--accent);background:var(--bg-alt);
+    padding:16px 20px;border-radius:0 10px 10px 0;color:var(--ink-soft);margin:8px 0 30px;font-size:1.02rem;
+  }
+  ul.points{list-style:none;margin:0 0 18px}
+  ul.points li{position:relative;padding:8px 0 8px 26px;color:var(--ink-soft);border-top:1px solid var(--line)}
+  ul.points li:first-child{border-top:none}
+  ul.points li::before{content:"";position:absolute;left:0;top:16px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+
+  .contact{margin:40px 0 10px;padding:28px;background:var(--bg-alt);border:1px solid var(--line);border-radius:var(--radius)}
+  .contact h2{margin-top:0}
+  .mail{
+    display:inline-block;font-size:1.1rem;font-weight:600;color:var(--accent-deep);
+    border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 22px;box-shadow:var(--shadow);margin-top:6px;
+  }
+  .mail:hover{border-color:var(--accent);text-decoration:none}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.9rem;margin-top:30px}
+
+  figure{margin:0 0 30px}
+  figure img{
+    display:block;width:100%;height:auto;border:1px solid var(--line);
+    border-radius:10px;box-shadow:var(--shadow);
+  }
+  figcaption{color:var(--muted);font-size:.9rem;margin-top:10px}
+
+  .fail{padding:22px 0;border-top:1px solid var(--line)}
+  .fail h3{font-size:1.08rem;letter-spacing:-.01em;line-height:1.4;margin-bottom:8px}
+  .fail p{margin-bottom:8px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--bg-alt);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img class="mark" src="assets/carlano-ring-nav.png" alt="Carlano Technology Solutions logo">
+      Carlano
+    </a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>19 ways a Mac DMG release fails, and how to fix each one</h1>
+    <p class="lede">Notes from shipping a signed, notarized Mac app outside the App Store. Many of these errors point somewhere other than the real problem, so each entry gives what you see, what it means and what to do.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Apple rejects it, or will not answer</h2>
+    <div class="fail">
+      <h3>1. <code>status: Invalid</code>, no hardened runtime</h3>
+      <p>A helper tool inside the app was never properly signed. Apple rejects the whole app over that one binary.</p>
+      <p><strong>Fix:</strong> Sign every nested binary with <code>--options runtime --timestamp</code> and your Developer ID before bundling. Read Apple's reason with <code>xcrun notarytool log &lt;submission-id&gt; --keychain-profile &lt;profile&gt;</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>2. <code>status: Invalid</code>, <code>get-task-allow</code></h3>
+      <p>You submitted the output of a plain <code>xcodebuild build</code>, which adds a debugging permission Apple does not accept.</p>
+      <p><strong>Fix:</strong> Use <code>archive</code>, then <code>-exportArchive</code> with the <code>developer-id</code> method.</p>
+    </div>
+    <div class="fail">
+      <h3>3. HTTP 403: a required agreement is missing or has expired</h3>
+      <p>Your build and credentials are fine. Apple updated the developer agreement, and every notarization request fails until it is accepted.</p>
+      <p><strong>Fix:</strong> The Account Holder accepts it at developer.apple.com/account; an Admin cannot. Do not rebuild. Submit the DMG you already signed.</p>
+    </div>
+    <div class="fail">
+      <h3>4. <code>No Keychain password item found for profile</code></h3>
+      <p>The saved notarization login is gone, often because of a new Mac or a reset keychain.</p>
+      <p><strong>Fix:</strong> Store it again with <code>xcrun notarytool store-credentials</code> and an app-specific password, then submit the existing DMG.</p>
+    </div>
+    <h2>The build fails for a misleading reason</h2>
+    <div class="fail">
+      <h3>5. <code>BUILD FAILED</code> (exit 65) with no compile errors</h3>
+      <p>Xcode wants you to approve a Swift package plugin or macro, and a command-line build cannot show the prompt.</p>
+      <p><strong>Fix:</strong> If you trust and pin every dependency, add <code>-skipPackagePluginValidation -skipMacroValidation</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>6. An unrelated package stops compiling</h3>
+      <p>A setting passed on the <code>xcodebuild</code> command line replaced that setting for every dependency too.</p>
+      <p><strong>Fix:</strong> Put it in an <code>.xcconfig</code> file that includes <code>$(inherited)</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>7. <code>Unknown build action 'ID'</code></h3>
+      <p>The shell split “Developer ID Application: …” at the spaces.</p>
+      <p><strong>Fix:</strong> Keep the arguments in a bash array and expand it as <code>"${ARR[@]}"</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>8. <code>unbound variable</code>, only on a Mac</h3>
+      <p>macOS ships bash 3.2, which treats an empty array as an error under <code>set -u</code>.</p>
+      <p><strong>Fix:</strong> Use <code>${arr[@]+"${arr[@]}"}</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>9. The build hangs when <code>xcbeautify</code> is missing</h3>
+      <p>A fallback to <code>cat</code> ends up waiting on your keyboard forever.</p>
+      <p><strong>Fix:</strong> Check once, up front, with <code>command -v xcbeautify</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>10. <code>create-dmg</code> seems to hang</h3>
+      <p>It is waiting while Finder lays out the window.</p>
+      <p><strong>Fix:</strong> Give it a moment. On a build server, pass <code>--skip-jenkins</code> to skip that step.</p>
+    </div>
+    <h2>The wrong things end up in the app</h2>
+    <div class="fail">
+      <h3>11. Your username or email is inside the app</h3>
+      <p>Compilers can embed full source paths in the finished binary.</p>
+      <p><strong>Fix:</strong> Run <code>strings</code> over every file in the bundle and search for <code>/Users/</code>. Keep <code>#file</code> lookups inside <code>#if DEBUG</code>, and build C code with <code>-ffile-prefix-map</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>12. Backup files ship with the app</h3>
+      <p>Xcode's synchronized groups copy everything in the source folder, including <code>.bak</code> files.</p>
+      <p><strong>Fix:</strong> Keep backups outside the source folder, and stop the build if any are found.</p>
+    </div>
+    <div class="fail">
+      <h3>13. The leak scan fails every build</h3>
+      <p>The scan is looking for your app or company name, which belongs in the app.</p>
+      <p><strong>Fix:</strong> Search only for private details, such as your account name or personal email.</p>
+    </div>
+    <h2>Checks and installs that mislead you</h2>
+    <div class="fail">
+      <h3>14. Every binary is reported as missing the hardened runtime</h3>
+      <p>The check is wrong, not the signing. With <code>pipefail</code> on, <code>grep -q</code> exits early and makes a successful check look like a failure.</p>
+      <p><strong>Fix:</strong> Save the <code>codesign</code> output to a variable first, then search that.</p>
+    </div>
+    <div class="fail">
+      <h3>15. You verified a different file from the one you shipped</h3>
+      <p>Stapling changes the DMG, so anything checked before it is out of date.</p>
+      <p><strong>Fix:</strong> Notarize, staple, then verify the mounted DMG.</p>
+    </div>
+    <div class="fail">
+      <h3>16. <code>shasum -c</code> says “No such file or directory”</h3>
+      <p>The checksum file recorded a folder path along with the file name.</p>
+      <p><strong>Fix:</strong> Create the checksum from inside the folder that holds the DMG.</p>
+    </div>
+    <div class="fail">
+      <h3>17. Old files survive an update</h3>
+      <p><code>cp -R</code> merges into an app that is already installed.</p>
+      <p><strong>Fix:</strong> Remove the old app first, then copy the new one with <code>ditto</code>.</p>
+    </div>
+    <div class="fail">
+      <h3>18. A new build deletes your last release</h3>
+      <p>The script clears the output folder before it starts.</p>
+      <p><strong>Fix:</strong> Copy existing DMGs somewhere safe first.</p>
+    </div>
+    <div class="fail">
+      <h3>19. <code>hdiutil</code> says it is deprecated</h3>
+      <p>It is only a warning. On macOS 27.2.1 the command still worked.</p>
+      <p><strong>Fix:</strong> Leave it for now. If you do switch to <code>diskutil</code>, detach with <code>diskutil eject</code>; <code>unmount</code> leaves the image attached.</p>
+    </div>
+
+    <div class="contact">
+      <h2>Have your AI agent do the checking</h2>
+      <p>We packaged this list, along with the build, notarization and verification scripts, as a free skill for AI coding agents. It needs a Mac with Xcode and an Apple Developer Program membership.</p>
+      <a class="mail" href="https://www.agensi.io/skills/streamlined-signed-dmg-release-process" target="_blank" rel="noopener">Get the free skill on Agensi &rarr;</a>
+    </div>
+    <p>Hit one that is not listed? Write to <a href="mailto:carlanotech@pm.me">carlanotech@pm.me</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="yr">2026</span> Carlano Technology Solutions LLC</div>
+</footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+</body>
+</html>
